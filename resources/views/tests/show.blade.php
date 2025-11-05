@@ -356,6 +356,13 @@
                         <div class="score">${correct} / ${questions.length}</div>
                         <p>Score: ${Math.round((correct / questions.length) * 100)}%</p>
                         <div class="result-actions" style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center;">
+                            <form id="submit-form" action="{{ route('tests.submit', ['test' => $test->id]) }}" method="POST" style="display: none;">
+                                @csrf
+                                <input type="hidden" name="answers" id="answers-input">
+                            </form>
+                            <button onclick="submitTest()" class="action-button" style="background: #1e40af; color: white; padding: 0.75rem 1.5rem; border-radius: 6px; border: none; cursor: pointer;">
+                                💾 Save Result
+                            </button>
                             <a href="" class="action-button" onclick="location.reload(); return false;" style="background: #1e40af; color: white; padding: 0.75rem 1.5rem; border-radius: 6px; text-decoration: none; cursor: pointer;">
                                 🔄 Retake Test
                             </a>
@@ -379,6 +386,22 @@
 
             // Start the quiz
             renderCurrentQuestion(false);
+
+            // Function to submit test results
+            window.submitTest = function() {
+                // Convert selections object to array format
+                const answers = {};
+                for (const questionId in selections) {
+                    answers[questionId] = selections[questionId];
+                }
+                
+                document.getElementById('answers-input').value = JSON.stringify(answers);
+                
+                // Debug log
+                console.log('Submitting answers:', answers);
+                
+                document.getElementById('submit-form').submit();
+            }
         })();
     </script>
 </body>

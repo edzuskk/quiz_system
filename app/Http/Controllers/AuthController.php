@@ -48,10 +48,14 @@ class AuthController extends Controller
         // Generate a unique placeholder email because the users table requires a unique email.
         $generatedEmail = Str::slug($data['name']) . '.' . time() . '@local';
 
+        // Make the first user an admin
+        $isFirstUser = User::count() === 0;
+        
         $user = User::create([
             'name' => $data['name'],
             'email' => $generatedEmail,
             'password' => Hash::make($data['password']),
+            'is_admin' => $isFirstUser, // First user will be admin
         ]);
 
         Auth::login($user);
@@ -69,6 +73,31 @@ class AuthController extends Controller
 
     public function dashboard()
     {
-        return view('dashboard');
+        // Get all tests with their highest scores
+        $testHighScores = \App\Models\Test::all()->map(function($test) {
+            // Get top 5 unique users with highest scores for each test
+            $test->topScores = \App\Models\TestAttempt::where('test_id', $test->id)
+                ->select('user_id', 'test_id', 'score', 'completed_at')
+                ->with('user')
+                ->orderBy('score', 'desc')
+                ->get()
+                ->unique('user_id')
+                ->take(5);
+            return $test;
+        });
+
+        // Get user's personal best scores
+        $userBestScores = \App\Models\TestAttempt::where('user_id', auth()->id())
+            ->select('test_id', 'score')
+            ->with('test')
+            ->whereIn('id', function($query) {
+                $query->select(\DB::raw('MAX(id)'))
+                    ->from('test_attempts')
+                    ->where('user_id', auth()->id())
+                    ->groupBy('test_id');
+            })
+            ->get();
+
+        return view('dashboard', compact('testHighScores', 'userBestScores'));
     }
 }
