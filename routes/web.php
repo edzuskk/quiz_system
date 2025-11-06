@@ -28,11 +28,11 @@ Route::post('/tests/{test}/submit', [TestController::class, 'submit'])->middlewa
 Route::get('/test-history', [TestHistoryController::class, 'index'])->middleware('auth')->name('tests.history');
 
 // Admin Routes
-Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
+Route::prefix('admin')->middleware(['auth', \App\Http\Middleware\AdminMiddleware::class])->group(function () {
     Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('admin.dashboard');
     
     // Test Management
-    Route::resource('tests', \App\Http\Controllers\Admin\TestController::class);
+    Route::resource('tests', \App\Http\Controllers\Admin\TestController::class)->names('admin.tests');
     
     // Question Management
     Route::post('tests/{test}/questions', [\App\Http\Controllers\Admin\TestController::class, 'addQuestion'])->name('admin.questions.store');

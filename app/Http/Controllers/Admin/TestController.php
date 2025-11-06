@@ -96,8 +96,12 @@ class TestController extends Controller
     {
         $validatedData = $request->validate([
             'text' => 'required|string',
-            'is_correct' => 'required|boolean'
+            // checkbox may be missing when unchecked, accept when present
+            'is_correct' => 'sometimes|boolean'
         ]);
+
+        // Ensure is_correct is boolean and default to false when not provided
+        $validatedData['is_correct'] = isset($validatedData['is_correct']) && $validatedData['is_correct'] ? 1 : 0;
 
         $question->answers()->create($validatedData);
 
@@ -108,8 +112,10 @@ class TestController extends Controller
     {
         $validatedData = $request->validate([
             'text' => 'required|string',
-            'is_correct' => 'required|boolean'
+            'is_correct' => 'sometimes|boolean'
         ]);
+
+        $validatedData['is_correct'] = isset($validatedData['is_correct']) && $validatedData['is_correct'] ? 1 : 0;
 
         $answer->update($validatedData);
 
